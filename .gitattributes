@@ -1,0 +1,175 @@
+# ==============================================================================
+# MergeTown — 团结引擎（Tuanjie 2022.3.62t5）工程 .gitattributes
+#
+# 放在工程根目录（与 .gitignore 同级），需要提交进仓库。
+# 干三件事：
+#   1) 统一换行（仓库内 LF），杜绝「整个文件全变了」的假 diff
+#   2) 声明哪些是二进制，避免 git 尝试合并贴图/模型
+#   3) 让 .unity/.prefab/.asset 这类 YAML 资源能按对象合并（SmartMerge）
+#
+# 改完本文件后，对已提交过的文件可执行一次：git add --renormalize .
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. 默认：由 git 自动判断文本/二进制
+# ------------------------------------------------------------------------------
+* text=auto
+
+# ------------------------------------------------------------------------------
+# 2. 源码与配置文本：仓库内统一 LF
+# ------------------------------------------------------------------------------
+*.cs                text eol=lf
+*.shader            text eol=lf
+*.hlsl              text eol=lf
+*.cginc             text eol=lf
+*.glsl              text eol=lf
+*.compute           text eol=lf
+*.json              text eol=lf
+*.asmdef            text eol=lf
+*.asmref            text eol=lf
+*.inputactions      text eol=lf
+*.uxml              text eol=lf
+*.uss               text eol=lf
+*.shadergraph       text eol=lf
+*.shadersubgraph    text eol=lf
+*.md                text eol=lf
+*.txt               text eol=lf
+*.wlt               text eol=lf
+*.xml               text eol=lf
+*.yml               text eol=lf
+*.yaml              text eol=lf
+*.py                text eol=lf
+*.sh                text eol=lf
+
+# Windows 批处理对 LF 敏感，保持 CRLF
+*.bat               text eol=crlf
+*.cmd               text eol=crlf
+
+# git 自身配置文件
+.gitignore          text eol=lf
+.gitattributes      text eol=lf
+.gitmodules         text eol=lf
+
+# ------------------------------------------------------------------------------
+# 3. Unity / 团结引擎 序列化的 YAML 资源
+#    - 当作文本处理：保留可读的 diff review
+#    - merge=unityyamlmerge：按对象合并，大大减少 prefab/scene 冲突
+#      未配置 driver 时 git 会自动退化为普通三方文本合并，不会报错
+#    - 团结引擎的场景扩展名是 .scene（见 ProjectSettings/EditorBuildSettings.asset），
+#      老 Unity 工程用 .unity，两种都要覆盖
+# ------------------------------------------------------------------------------
+*.scene             text eol=lf merge=unityyamlmerge
+*.unity             text eol=lf merge=unityyamlmerge
+*.prefab            text eol=lf merge=unityyamlmerge
+*.asset             text eol=lf merge=unityyamlmerge
+*.mat               text eol=lf merge=unityyamlmerge
+*.anim              text eol=lf merge=unityyamlmerge
+*.controller        text eol=lf merge=unityyamlmerge
+*.overrideController text eol=lf merge=unityyamlmerge
+*.playable          text eol=lf merge=unityyamlmerge
+*.preset            text eol=lf merge=unityyamlmerge
+*.mask              text eol=lf merge=unityyamlmerge
+*.physicMaterial    text eol=lf merge=unityyamlmerge
+*.physicsMaterial2D text eol=lf merge=unityyamlmerge
+*.renderTexture     text eol=lf merge=unityyamlmerge
+*.terrainlayer      text eol=lf merge=unityyamlmerge
+*.lighting          text eol=lf merge=unityyamlmerge
+*.cubemap           text eol=lf merge=unityyamlmerge
+*.flare             text eol=lf merge=unityyamlmerge
+*.guiskin           text eol=lf merge=unityyamlmerge
+*.fontsettings      text eol=lf merge=unityyamlmerge
+*.spriteatlas       text eol=lf merge=unityyamlmerge
+*.spriteatlasv2     text eol=lf merge=unityyamlmerge
+*.shadervariants    text eol=lf merge=unityyamlmerge
+*.signal            text eol=lf merge=unityyamlmerge
+*.mixer             text eol=lf merge=unityyamlmerge
+*.brush             text eol=lf merge=unityyamlmerge
+*.gasmask           text eol=lf merge=unityyamlmerge
+
+# ------------------------------------------------------------------------------
+# 3.1 即使 Force Text 也仍按二进制保存的 .asset
+#     这三类由引擎直接写二进制，不是 YAML；必须放在上面的 *.asset 之后覆盖。
+#     binary = -text -diff -merge，会覆盖 text / eol / merge=unityyamlmerge。
+#     TerrainData 默认叫 "New Terrain.asset"，不一定带 TerrainData 后缀；
+#     若团队会重命名，建议统一命名为 "*_TerrainData.asset"。
+# ------------------------------------------------------------------------------
+*[Ll]ighting[Dd]ata.asset   binary
+*[Nn]av[Mm]esh.asset        binary
+*[Nn]av[Mm]esh-*.asset      binary
+*[Tt]errain[Dd]ata.asset    binary
+*[Tt]errain.asset           binary
+
+# .meta 只统一换行，不挂智能合并：
+# TuanjieYAMLMerge 只认带 fileID 的资源 YAML，喂 .meta 会直接报
+# "File is not a valid text serialized YAML file" 并以非 0 退出，git 会卡在冲突上。
+# 实测（见验证记录），所以这里保持纯文本合并。
+*.meta              text eol=lf
+
+# ------------------------------------------------------------------------------
+# 4. 二进制资源：禁止换行转换，也不尝试文本 diff / 合并
+#    图片 / 模型 / 音频 / 视频 / 字体 / 库 / 包
+# ------------------------------------------------------------------------------
+*.png               binary
+*.jpg               binary
+*.jpeg              binary
+*.gif               binary
+*.bmp               binary
+*.tga               binary
+*.tif               binary
+*.tiff              binary
+*.psd               binary
+*.exr               binary
+*.hdr               binary
+*.fbx               binary
+*.obj               binary
+*.blend             binary
+*.max               binary
+*.ma                binary
+*.mb                binary
+*.abc               binary
+*.3ds               binary
+*.dae               binary
+*.wav               binary
+*.mp3               binary
+*.ogg               binary
+*.aif               binary
+*.aiff              binary
+*.flac              binary
+*.mp4               binary
+*.mov               binary
+*.webm              binary
+*.ttf               binary
+*.otf               binary
+*.dll               binary
+*.so                binary
+*.dylib             binary
+*.bundle            binary
+*.a                 binary
+*.lib               binary
+*.jar               binary
+*.aar               binary
+*.exe               binary
+*.pdb               binary
+*.mdb               binary
+*.apk               binary
+*.aab               binary
+*.unitypackage      binary
+*.bytes             binary
+*.zip               binary
+*.7z                binary
+*.gz                binary
+
+# ------------------------------------------------------------------------------
+# 5. 让 SmartMerge 真正生效（每台机器配置一次，不随仓库分发）
+#    本机编辑器路径已确认：D:/Unity/2022.3.62t5/Editor/Data/Tools/TuanjieYAMLMerge.exe
+#    在工程根目录执行下面两条即可；换机器/换引擎版本时改路径重配：
+#
+#    git config merge.unityyamlmerge.name "Tuanjie SmartMerge"
+#    git config merge.unityyamlmerge.driver "'D:/Unity/2022.3.62t5/Editor/Data/Tools/TuanjieYAMLMerge.exe' merge -p -h --force %O %A %B %A"
+#
+#    -h = headless，避免冲突时弹出 GUI 对话框把命令行 git 卡死
+#    --force = 允许处理 .asset 等非 scene/prefab 扩展名；不加时这些文件会报
+#              "Couldn't locate merge tool to handle extension ..." 并以非 0 退出
+#    验证：git config --get merge.unityyamlmerge.driver
+#    冲突时若看到 "TuanjieYAMLMerge" 相关输出，说明已在用智能合并
+# ------------------------------------------------------------------------------

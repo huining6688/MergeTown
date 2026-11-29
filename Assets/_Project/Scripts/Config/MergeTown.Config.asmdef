@@ -1,0 +1,17 @@
+{
+    "name": "MergeTown.Config",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1eb1de121bb5a734491878fc1693ccc4",
+        "GUID:34da9fbb8cbdeda468e8b5ca6e171559"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

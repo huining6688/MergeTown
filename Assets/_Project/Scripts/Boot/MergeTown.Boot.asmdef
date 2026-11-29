@@ -1,0 +1,21 @@
+{
+    "name": "MergeTown.Boot",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1eb1de121bb5a734491878fc1693ccc4",
+        "GUID:34da9fbb8cbdeda468e8b5ca6e171559",
+        "GUID:1ae62fd3c47ded741ad43d79bfe0d59a",
+        "GUID:9497f6b62119ff54d8b6f4db294236d1",
+        "GUID:f90f2a6e3f465b0488b890efaa60c440",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
