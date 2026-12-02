@@ -1,4 +1,4 @@
-namespace MergeTown.Core.Event
+namespace MergeTown.Core.Event.Events
 {
     public readonly struct AppStartedEvent
     {

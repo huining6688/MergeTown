@@ -1,5 +1,4 @@
 using System;
-using System.Data;
 
 namespace MergeTown.Core.Timer
 {
@@ -9,7 +8,7 @@ namespace MergeTown.Core.Timer
         public int Generation;
         public double DueTime;
         public double Interval;
-        public Action CallBack;
+        public Action Callback;
         public TimerFlags Flags;
 
     }

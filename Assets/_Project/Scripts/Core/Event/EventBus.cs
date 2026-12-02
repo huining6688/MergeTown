@@ -14,13 +14,13 @@ namespace MergeTown.Core.Event
 
         public IDisposable Subscribe<T>(Action<T> handler)where T: struct
         {
-            if(handler==null) throw new ArgumentException(nameof(handler));
+            if(handler==null) throw new ArgumentNullException(nameof(handler));
 
             var channel=GetOrCreateChannel<T>();
 
             if(WarnOnDispatchMutation&&_dispatchDepth>0)
             {
-                Debug.LogWarning($"[EventBus]在派发过程中订阅{typeof(T).Name}；新订阅者本轮不会受到，下一轮生效。");
+                Debug.LogWarning($"[EventBus]在派发过程中订阅{typeof(T).Name}；新订阅者本轮不会收到，下一轮生效。");
             }
 
             int slot=channel.Add(handler);

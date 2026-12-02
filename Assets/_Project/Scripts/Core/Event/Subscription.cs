@@ -1,6 +1,6 @@
 using System;
 
-//这个类相当于订阅的小票，订阅成功之后返回，退订时拿者小片退订
+//这个类相当于订阅的小票，订阅成功之后返回，退订时拿着小票退订
 namespace MergeTown.Core.Event
 {
     public sealed class Subscription:IDisposable

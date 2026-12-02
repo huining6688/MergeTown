@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Codice.CM.WorkspaceServer.Lock;
 
 namespace MergeTown.Core.Timer
 {
@@ -24,7 +23,7 @@ namespace MergeTown.Core.Timer
         public void Push(TimerEntry entry)
         {
             if(_indexById.ContainsKey(entry.Id))
-                throw new InvalidOperationException($"Duplicate Timer Id!");
+                throw new InvalidOperationException($"Duplicate timer id: {entry.Id}");
 
             _indexById.Add(entry.Id,_items.Count);
             _items.Add(entry);
@@ -51,7 +50,7 @@ namespace MergeTown.Core.Timer
         public bool Contains(int id)=>_indexById.ContainsKey(id);
 
         //根据堆下标删除堆中的元素
-        public bool RemoveAt(int index)
+        private bool RemoveAt(int index)
         {
             if((uint)index>=(uint)_items.Count)return false;
 

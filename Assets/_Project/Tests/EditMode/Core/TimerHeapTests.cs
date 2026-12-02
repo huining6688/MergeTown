@@ -16,7 +16,7 @@ namespace MergeTown.Tests.Core
                 Id = id,
                 DueTime = due,
                 Interval = interval,
-                CallBack = null,
+                Callback = null,
             };
         }
 

@@ -8,7 +8,7 @@ namespace MergeTown.Tests.Architecture
     public sealed class CoreAssemblyTests
     {
         [Test]
-        public void Core_Assembly_Must_Contain_MonoBehavior()
+        public void Core_Assembly_Must_Not_Contain_MonoBehaviour()
         {
             var coreAssembly=typeof(CoreAssemblyMarker).Assembly;
 
