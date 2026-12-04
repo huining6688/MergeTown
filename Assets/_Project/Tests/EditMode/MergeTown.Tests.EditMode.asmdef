@@ -7,7 +7,8 @@
         "GUID:1ae62fd3c47ded741ad43d79bfe0d59a",
         "GUID:9497f6b62119ff54d8b6f4db294236d1",
         "GUID:27619889b8ba8c24980f49ee34dbb44a",
-        "GUID:0acc523941302664db1f4e527237feb3"
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "MergeTown.Tests.TestSupport"
     ],
     "includePlatforms": [
         "Editor"
