@@ -2,13 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using Codice.Client.Common.FsNodeReaders;
-using GluonGui.WorkspaceWindow.Views.WorkspaceExplorer.Explorer;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using PlasticGui.Configuration;
-using UnityEngine.UIElements;
 
 namespace MergeTown.Core.Save
 {
