@@ -8,7 +8,8 @@ namespace MergeTown.Gameplay.Board
         NotAdjacent=3,
         NotMergeable=4,
         ConfigMissing=5,
-        ResultConfigMissing=6
+        ResultConfigMissing=6,
+        Busy=7,
     }
 
     public readonly struct MergeResult

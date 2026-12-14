@@ -16,6 +16,7 @@ namespace MergeTown.Gameplay.Board
         private readonly Func<int, GeneratorConfig> _getGeneratorConfig;
         private readonly IClock _clock;
         private readonly BufferedRandom _random;
+        private readonly BoardStateMachine _stateMachine;
         private readonly Dictionary<int, GeneratorModel> _generators =
             new Dictionary<int, GeneratorModel>();
 
@@ -25,13 +26,16 @@ namespace MergeTown.Gameplay.Board
                             Func<int, ItemConfig> configLookup,
                             Func<int, GeneratorConfig> generatorConfigLookup = null,
                             IClock clock = null,
-                            BufferedRandom random = null)
+                            BufferedRandom random = null,
+                            BoardStateMachine stateMachine=null
+                            )
         {
             _model = model ?? throw new ArgumentNullException(nameof(model));
             _getConfig = configLookup ?? throw new ArgumentNullException(nameof(configLookup));
             _getGeneratorConfig = generatorConfigLookup;
             _clock = clock ?? new SystemClock();
             _random = random ?? new BufferedRandom(Environment.TickCount);
+            _stateMachine=stateMachine??new BoardStateMachine();
         }
 
         public int Width => _model.Width;
@@ -42,12 +46,19 @@ namespace MergeTown.Gameplay.Board
 
         public bool CanMerge(int fromX, int fromY, int toX, int toY)
         {
+            if(!_stateMachine.CanMerge) return false;
             return CheckMerge(fromX, fromY, toX, toY,
                 out _, out _, out _, out _) == MergeErrorCode.None;
         }
 
         public bool TryMerge(int fromX, int fromY, int toX, int toY, out MergeResult result)
         {
+            if(!_stateMachine.CanMerge)
+            {
+                result=MergeResult.Fail(MergeErrorCode.Busy);
+                return false;
+            }
+
             MergeErrorCode error = CheckMerge(fromX, fromY, toX, toY,
                 out _, out _, out ItemConfig fromConfig, out ItemConfig resultConfig);
 
@@ -63,6 +74,8 @@ namespace MergeTown.Gameplay.Board
             _model.SetCell(fromX, fromY, empty);
             _model.SetCell(toX, toY, merged);
 
+            _stateMachine.EnterResolving();  
+
             var changes = new[]
             {
                 new CellChange(fromX, fromY, empty),
@@ -76,6 +89,7 @@ namespace MergeTown.Gameplay.Board
 
         public bool TrySpawnFromGenerator(int x, int y)
         {
+            if(!_stateMachine.CanSpawn)return false;
             if (_getGeneratorConfig == null) return false;
             if (!_model.TryGetCell(x, y, out CellModel generatorCell)) return false;
             if (generatorCell.State != CellState.Generator) return false;
