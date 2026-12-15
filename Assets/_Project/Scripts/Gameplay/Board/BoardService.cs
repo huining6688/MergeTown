@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using JetBrains.Annotations;
 using MergeTown.Config;
 using MergeTown.Data.Events;
 using MergeTown.Data.Models;
+using UnityEditorInternal;
 
 namespace MergeTown.Gameplay.Board
 {
@@ -19,15 +21,17 @@ namespace MergeTown.Gameplay.Board
         private readonly BoardStateMachine _stateMachine;
         private readonly Dictionary<int, GeneratorModel> _generators =
             new Dictionary<int, GeneratorModel>();
+        private readonly RefillConfig _refillConfig;
 
-        public event Action<BoardChangedEvent> Changed;
+        public event   Action<BoardChangedEvent> Changed;
 
         public BoardService(BoardModel model,
                             Func<int, ItemConfig> configLookup,
                             Func<int, GeneratorConfig> generatorConfigLookup = null,
                             IClock clock = null,
                             BufferedRandom random = null,
-                            BoardStateMachine stateMachine=null
+                            BoardStateMachine stateMachine=null,
+                            RefillConfig refillConfig=null
                             )
         {
             _model = model ?? throw new ArgumentNullException(nameof(model));
@@ -36,6 +40,7 @@ namespace MergeTown.Gameplay.Board
             _clock = clock ?? new SystemClock();
             _random = random ?? new BufferedRandom(Environment.TickCount);
             _stateMachine=stateMachine??new BoardStateMachine();
+            _refillConfig=refillConfig;
         }
 
         public int Width => _model.Width;
@@ -176,6 +181,11 @@ namespace MergeTown.Gameplay.Board
             from = _model.GetCell(fromX, fromY);
             to = _model.GetCell(toX, toY);
 
+            if(from.State==CellState.Locked||to.State==CellState.Locked)
+            {
+                return MergeErrorCode.LockedCell;
+            }
+
             if (from.State != CellState.Occupied || to.State != CellState.Occupied)
             {
                 return MergeErrorCode.EmptyCell;
@@ -208,5 +218,61 @@ namespace MergeTown.Gameplay.Board
 
             return MergeErrorCode.None;
         }
+
+        public bool TryRefill(out int filledCount)
+        {
+            filledCount=0;
+            if(_stateMachine.State!=BoardStateId.Refilling)return false;
+            if(_refillConfig==null)return false;
+
+            int[] itemIds=_refillConfig.ItemIds;
+            int[] weight=_refillConfig.Weights;
+            if(itemIds==null||weight==null)return false;
+            if(itemIds.Length==0&&itemIds.Length!=weight.Length)return false;
+
+            int totalWeight=0;
+            for(int i=0;i<weight.Length;++i)
+            {
+                if(weight[i]>0) totalWeight+=weight[i];
+            }
+            if(totalWeight<=0)return false;
+
+            for(int i=0;i<itemIds.Length;++i)
+            {
+                if(weight[i]>0&&_getConfig(itemIds[i])==null)return false;
+            }
+
+            var changes= new List<CellChange>();
+            for(int y=0;y<Height;y++)
+            {
+                for(int x=0;x<Width;x++)
+                {
+                    if(_model.GetCell(x,y).State!=CellState.Empty)continue;
+                    int itemId=_random.PickWeighted(itemIds,weight);
+                    if(itemId<=0)return false;
+                    ItemConfig itemConfig=_getConfig(itemId);
+                    if(itemConfig==null)return false;
+
+                    var cell=new CellModel(itemId,itemConfig.Level,CellState.Occupied);
+                    changes.Add(new CellChange(x,y,cell));
+                }
+            }
+
+            for(int i=0;i<changes.Count;i++)
+            {
+                CellChange change=changes[i];
+                _model.SetCell(change.X,change.Y,change.Cell);
+            }
+
+            if(changes.Count>0)
+            {
+                Changed?.Invoke(new BoardChangedEvent(changes));
+            }
+
+            _stateMachine.CompleteRefill();
+            filledCount=changes.Count;
+            return true;
+        }
+
     }
 }

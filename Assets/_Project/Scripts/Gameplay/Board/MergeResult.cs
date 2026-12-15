@@ -10,6 +10,7 @@ namespace MergeTown.Gameplay.Board
         ConfigMissing=5,
         ResultConfigMissing=6,
         Busy=7,
+        LockedCell=8,
     }
 
     public readonly struct MergeResult

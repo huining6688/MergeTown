@@ -59,7 +59,7 @@ namespace MergeTown.Data.Models
             return true;
        }
 
-        public override bool Equals(object obj)=>obj is BoardSnapshot other&&Equals(obj);
+        public override bool Equals(object obj)=>obj is BoardSnapshot other&&Equals(other);
 
         public override int GetHashCode()
         {

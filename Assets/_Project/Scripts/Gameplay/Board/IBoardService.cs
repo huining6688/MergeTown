@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Codice.CM.Client.Differences.Merge;
 using MergeTown.Data.Events;
 using MergeTown.Data.Models;
 
@@ -20,6 +19,7 @@ namespace MergeTown.Gameplay.Board
 
         bool TrySpawnFromGenerator(int x,int y);
 
+        bool TryRefill(out int filledCount);
         bool ConsumeItems(IReadOnlyList<ItemStack> items);
 
         event Action<BoardChangedEvent> Changed;
