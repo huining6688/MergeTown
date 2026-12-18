@@ -2,7 +2,8 @@
     "name": "MergeTown.Tests.TestSupport",
     "rootNamespace": "",
     "references": [
-        "MergeTown.Core"
+        "MergeTown.Core",
+        "MergeTown.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

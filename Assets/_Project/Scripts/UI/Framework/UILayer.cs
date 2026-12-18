@@ -1,18 +1,12 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class UILayer : MonoBehaviour
+namespace MergeTown.UI
 {
-    // Start is called before the first frame update
-    void Start()
+    public enum UILayer
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        Scene=0,
+        Normal=100,
+        Popup=200,
+        Toast=300,
+        Loading=400,
+        Guide=500,
     }
 }

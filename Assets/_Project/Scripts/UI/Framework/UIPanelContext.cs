@@ -1,18 +1,25 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+using System;
+using MergeTown.Core.Event;
 
-public class NewBehaviourScript : MonoBehaviour
+namespace MergeTown.UI
 {
-    // Start is called before the first frame update
-    void Start()
+    public sealed class UIPanelContext
     {
-        
-    }
+        public IUIService UI{get;}
+        public IEventBus Events{get;}
+        public UIView View{get;private set;}
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        public UIPanelContext(IUIService ui,IEventBus events)
+        {
+            UI=ui??throw new ArgumentNullException(nameof(ui));
+            Events=events??throw new ArgumentNullException(nameof(events));
+        }
+
+        internal void BindView(UIView view)
+        {
+            if(view==null)throw new ArgumentNullException(nameof(view));
+            if(View!=null)throw new InvalidOperationException("UIView already bound");
+            View=view;
+        }
     }
 }

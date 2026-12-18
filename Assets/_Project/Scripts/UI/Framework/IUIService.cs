@@ -1,18 +1,23 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 
-public class IUIService : MonoBehaviour
+namespace MergeTown.UI
 {
-    // Start is called before the first frame update
-    void Start()
+    public interface IUIService
     {
-        
-    }
+        UniTask<T> OpenAsync<T>
+        (
+            object args =null,
+            UILayer? layer=null,
+            int priority=0,
+            bool queueIfBusy=false
+        )
+        where T:UIPanel,new();
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        void Close<T>() where T:UIPanel;
+        void Close(UIPanel panel);
+        void CloseAll(UILayer layer);
+        bool IsOpen<T>() where T:UIPanel;
+        T GetPanel<T>() where T :UIPanel;
+        void Prewarm<T>(int count=1)where T :UIPanel;
     }
 }

@@ -1,18 +1,39 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
-public class UIView : MonoBehaviour
+namespace MergeTown.UI
 {
-    // Start is called before the first frame update
-    void Start()
+    public abstract class UIView:MonoBehaviour
     {
-        
-    }
+        private UIPanel _panel;
+        internal UIPanel Panel=>_panel;
+        internal void Bind(UIPanel panel)
+        {
+            if(panel==null)throw new ArgumentNullException(nameof(panel));
+            if(_panel!=null)throw new InvalidOperationException("UIView already bound");
+            _panel=panel;
+        }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        internal void Unbind()
+        {
+            _panel=null;
+        }
+
+        public virtual void OnShow()
+        {
+            gameObject.SetActive(true);
+        }
+
+        public virtual void OnHide()
+        {
+            gameObject.SetActive(false);
+        }
+
+        public virtual void OnRefresh(){ }
+
+        protected virtual void OnDestroy()
+        {
+            _panel=null;    
+        }
     }
 }
