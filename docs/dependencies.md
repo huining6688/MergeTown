@@ -1,0 +1,15 @@
+# 环境依赖记录
+- 日期：2026-12-19
+- 宿主机：Windows 11、i7-13650HX、16GB 内存
+- VM：VMware Workstation、NAT 网络
+- Ubuntu：20.04.6 LTS (focal)
+- Kernel：5.4.0-216-generic
+- CPU：4 vCPU
+- RAM：6GB
+- CMake：3.16.3
+- Ninja：1.10.0
+- GCC/G++：9.4.0
+- GTest：1.10.0
+- Protoc：3.6.1
+- Google.Protobuf C#：（W1 D5 补充）
+- 备注：Ubuntu 20.04 自带 protoc 3.6.1；GTest 需手动编译系统库；ctest 自动发现用例存在兼容问题，正式工程改用 add_test 写法。
