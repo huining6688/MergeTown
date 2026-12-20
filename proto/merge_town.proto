@@ -1,0 +1,260 @@
+syntax="proto3";
+package mergetown;
+option csharp_namespace = "MergeTown.Network.Protocol";
+
+//网络数据包
+message Envelope {
+  int32  protocol_version = 1;
+  uint32 seq              = 2;//消息序列号
+  string request_id       = 3;//请求标识
+  //lulalalulalalulalulalei~lulalulalulalei~
+  oneof body {
+    //业务消息种类
+    LoginRequest login_request = 10;
+    LoginResponse login_response = 11;
+    HeartbeatRequest heartbeat_request = 12;
+    HeartbeatResponse heartbeat_response = 13;
+    GetSnapshotRequest get_snapshot_request = 14;
+    GetSnapshotResponse get_snapshot_response = 15;
+    CommandRequest command_request = 16;
+    CommandResponse command_response = 17;
+    OrderListRequest order_list_request = 18;
+    OrderListResponse order_list_response = 19;
+    OrderSubmitRequest order_submit_request = 20;
+    OrderSubmitResponse order_submit_response = 21;
+    OrderClaimRequest order_claim_request = 22;
+    OrderClaimResponse order_claim_response = 23;
+    SyncRequest sync_request = 24;
+    SyncResponse sync_response = 25;
+    Error error = 26;
+  }
+}
+
+enum ErrorCode
+{
+    //MergeErrorCode
+  ERROR_CODE_NONE                  = 0;
+  ERROR_CODE_OUT_OF_RANGE          = 1;
+  ERROR_CODE_EMPTY_CELL            = 2;
+  ERROR_CODE_NOT_ADJACENT          = 3;
+  ERROR_CODE_NOT_MERGEABLE         = 4;
+  ERROR_CODE_CONFIG_MISSING        = 5;
+  ERROR_CODE_RESULT_CONFIG_MISSING = 6;
+  ERROR_CODE_BUSY                  = 7;
+  ERROR_CODE_LOCKED_CELL           = 8;
+
+    //通用协议或会话错误
+  ERROR_CODE_INVALID_REQUEST   = 100;//请求格式非法
+  ERROR_CODE_VERSION_CONFLICT  = 101;//版本不一致
+  ERROR_CODE_NOT_AUTHENTICATED = 102;//未登录，无权限
+  ERROR_CODE_NOT_IMPLEMENTED   = 103;//功能未实现
+  ERROR_CODE_INTERNAL          = 999;//服务器内部错误
+}
+
+message LoginRequest
+{
+  string device_id      = 1;//设备标识——游客模式
+  string client_version = 2;//客户端版本号
+  string config_version = 3;//客户端本地配置版本
+  // 重连时携带旧 token；首次登录留空。
+  string token = 4;
+}
+
+message LoginResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  int64 player_id = 4;
+  string token = 5;
+  int64 server_time_ms = 6;//服务器当前时间
+  string config_version = 7;//服务器当前配置版本
+}
+
+message HeartbeatRequest {
+  uint32 seq = 1;
+  int64 client_time_ms = 2;
+}
+
+message HeartbeatResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  uint32 seq = 4;
+  int64 server_time_ms = 5;
+}
+
+enum CommandKind {
+  COMMAND_KIND_MERGE = 0;
+  COMMAND_KIND_SPAWN = 1;
+  COMMAND_KIND_REFILL = 2;
+}
+
+message CommandRequest {
+  string request_id = 1;// 业务幂等键，和 Envelope.request_id 填同一个值
+  int32 expected_version = 2;//客户端的棋盘版本
+  CommandKind kind = 3;
+  int32 from_x = 4;
+  int32 from_y = 5;
+  int32 to_x = 6;
+  int32 to_y = 7;
+}
+
+message CellChange {
+  int32 x = 1;
+  int32 y = 2;
+  Cell cell = 3;
+}
+
+message CommandResponse {
+  string request_id = 1;
+  bool success = 2;
+  ErrorCode error_code = 3;
+  string error_message = 4;
+  int32 board_version = 5;//操作后的棋盘版本
+  BoardSnapshot board = 6;
+  repeated CellChange events = 7;//变化格子列表
+  int64 server_time_ms = 8;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_AVAILABLE = 0;//可接取
+  ORDER_STATUS_SUBMITTED = 1;//已提交，等待完成
+  ORDER_STATUS_CLAIMABLE = 2;//可领取奖励
+  ORDER_STATUS_CLAIMED = 3;//已领取
+}
+
+enum CurrencyType {
+    //奖励类型
+  CURRENCY_TYPE_UNSPECIFIED = 0;
+  CURRENCY_TYPE_COINS = 1;
+  CURRENCY_TYPE_GEMS = 2;
+  CURRENCY_TYPE_STAMINA = 3;
+}
+
+message OrderRequirement {
+  int32 item_id = 1;
+  int32 level = 2;
+  int32 count = 3;
+}
+
+message Reward {
+  CurrencyType currency = 1;
+  int64 amount = 2;
+}
+
+message Order {
+  int64 order_id = 1;
+  OrderStatus status = 2;
+  repeated OrderRequirement requirements = 3;
+  repeated Reward rewards = 4;
+}
+
+message OrderListRequest {
+}
+
+message OrderListResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  repeated Order orders = 4;
+  int64 server_time_ms = 5;
+}
+
+message OrderSubmitRequest {
+  int64 order_id = 1;
+  string request_id = 2;
+}
+
+message OrderSubmitResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  int64 order_id = 4;
+  OrderStatus status = 5;
+  int64 server_time_ms = 6;
+}
+
+message OrderClaimRequest {
+  int64 order_id = 1;
+  string request_id = 2;
+}
+
+message OrderClaimResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  int64 order_id = 4;
+  OrderStatus status = 5;
+  repeated Reward rewards = 6;
+  Wallet wallet = 7;
+  int64 server_time_ms = 8;
+}
+
+message SyncRequest {
+    //断线重连请求
+  string token = 1;
+  uint32 last_seq = 2;
+  int32 board_version = 3;
+}
+
+message SyncResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  uint32 last_seq = 4;
+  int32 board_version = 5;
+  BoardSnapshot board = 6;
+  Wallet wallet = 7;
+  int64 server_time_ms = 8;
+}
+
+enum CellState {
+  CELL_STATE_EMPTY     = 0;
+  CELL_STATE_OCCUPIED  = 1;
+  CELL_STATE_LOCKED    = 2;
+  CELL_STATE_GENERATOR = 3;
+}
+
+message Cell {
+    //等于号后面的不是赋值，而是给字段编号，序列化数据后，用编号代替字段名
+  int32     item_id               = 1;
+  int32     level                 = 2;
+  CellState state                 = 3;
+  int64     generator_ready_at_ms = 4;
+}
+
+message BoardSnapshot
+{
+  int32 width  = 1;
+  int32 height = 2;
+
+  repeated Cell cells = 3;//repeated表示这个字段是一个数组
+}
+
+message GetSnapshotRequest {
+}
+
+//拉取快照
+message GetSnapshotResponse {
+  bool success = 1;
+  ErrorCode error_code = 2;
+  string error_message = 3;
+  int32 board_version = 4;
+  BoardSnapshot board = 5;
+  Wallet wallet = 6;
+  int64 server_time_ms = 7;
+}
+
+message Wallet
+{
+  int64 coins   = 1;
+  int64 gems    = 2;
+  int32 stamina = 3;//体力
+}
+
+message Error {
+  ErrorCode code = 1;
+  string message = 2;
+  string request_id = 3;
+  int64 server_time_ms = 4;
+}
