@@ -12,14 +12,18 @@
 - GCC/G++：9.4.0
 - GTest：1.10.0（`libgtest-dev 1.10.0-2`）
 - Protoc：3.6.1（`protobuf-compiler` / `libprotobuf-dev` `3.6.1.3-2ubuntu5.2`）
-- Google.Protobuf C#：待 W1 D5 固定版本并补充（必须与最终使用的 `protoc` 对齐）
+- Google.Protobuf C#：3.6.1（NuGet `Google.Protobuf` 3.6.1，`lib/netstandard1.0/Google.Protobuf.dll`）
+- Google.Protobuf DLL SHA256：`923be9abdb271ed7766fca4c520954166ef56cdf347219f175d1b70663155563`
+- Protobuf 对齐：`protoc 3.6.1` + VM `libprotobuf 3.6.1` + Unity `Google.Protobuf C# 3.6.1`
+- 协议生成：`bash tools/gen_proto.sh` 生成 `server/src/protocol/generated/merge_town.pb.{h,cc}` 与 `Assets/_Project/Scripts/Network/Generated/MergeTown.cs`
+- 协议验证（2026-12-20）：`merge_town_protocol_tests` 通过；Unity 菜单 `Tools > MergeTown > Protocol Smoke Test` 输出 `[ProtocolSmoke] OK, bytes=33, body=CommandRequest, Google.Protobuf=3.6.1.0`
 - Python used for build: N/A (C++ only)
 
 ## 备注
 
-- Ubuntu 20.04 自带 `protoc 3.6.1` 较旧；W1 D5 做 Unity 侧 Protobuf 验证时，要么固定同代
-  `Google.Protobuf` C# 运行时，要么在 VM 中安装并锁定更新的官方 `protoc` 发行版后再选择对应的
-  `Google.Protobuf` NuGet 版本，最终版本必须写入本文件。
+- Ubuntu 20.04 自带 `protoc 3.6.1` 较旧；W1 D5 已选择同代对齐：`protoc 3.6.1` + VM
+  `libprotobuf 3.6.1` + Unity `Google.Protobuf` C# 3.6.1（netstandard1.0 DLL）。
+  后续如升级，必须同步升级 `protoc`、VM `libprotobuf` 和 Unity C# DLL，并重新生成两端代码。
 - `ctest 3.16` 不支持 `ctest --test-dir <dir>`（该参数在 CMake 3.20 才加入）。
   在 Ubuntu 20.04 / CMake 3.16 下请使用：
 
