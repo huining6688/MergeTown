@@ -90,12 +90,12 @@ cd server/build && ctest --output-on-failure
 > 注意：VM 是 Ubuntu 20.04 / CMake 3.16.3，`ctest` 不支持 `--test-dir` 参数，
 > 需要先 `cd server/build` 再执行 `ctest`。
 
-## 6. W1 剩余事项（未包含在本次 C#→C++ 移植中）
+## 6. W1 剩余事项（已由 D5 完成）
 
-- [ ] `proto/merge_town.proto`（协议 v1：登录、心跳、快照、命令、订单、错误）
-- [ ] `tools/gen_proto.sh` 生成 C++/C# 代码
-- [ ] `Assets/Plugins/Google.Protobuf/` 固定版本 DLL 与 Unity 最小反序列化验证
-- [ ] 在 `docs/dependencies.md` 中补充最终 Google.Protobuf C# 版本
+- [x] `proto/merge_town.proto`（协议 v1：登录、心跳、快照、命令、订单、错误）
+- [x] `tools/gen_proto.sh` 生成 C++/C# 代码
+- [x] `Assets/Plugins/Google.Protobuf/` 固定版本 DLL 与 Unity 最小反序列化验证
+- [x] 在 `docs/dependencies.md` 中补充最终 Google.Protobuf C# 版本
 
-当前环境 `protoc` 为 3.6.1（Ubuntu 20.04 apt）；D5 时需要决定固定同代
-`Google.Protobuf` 运行时，或在 VM 安装并锁定更新的 `protoc` 后选择对应版本。
+D5 已固定同代版本：`protoc 3.6.1` + VM `libprotobuf 3.6.1` + Unity `Google.Protobuf` C# 3.6.1。
+完整验收记录见 `docs/week1_acceptance.md`。
