@@ -140,3 +140,5 @@ $RECYCLE.BIN/
 # .codely-cli/extensions/                manifest 中 file: 引用的本地包源码
 # .gitignore（本文件）
 # ==============================================================================
+# W1 C++ server build artifacts
+/server/build/
