@@ -47,3 +47,47 @@
 
 W1 只引入：CMake、Ninja、GCC/G++、GTest、Protobuf。
 未引入 Boost.Asio、MySQL、Redis、Docker；这些属于 W2 及以后。
+
+## W2 依赖（2026-12-21）
+
+- 安装环境：Ubuntu 20.04.6 LTS，W2 apt 依赖
+  - `libboost-dev`：1.71.0.0ubuntu2
+  - `libmysqlclient-dev`：8.0.42-0ubuntu0.20.04.1
+  - `libhiredis-dev`：0.14.0-6（已安装，W2 不接 Redis）
+  - `libspdlog-dev`：1:1.5.0-1
+  - `nlohmann-json3-dev`：3.7.3-1
+- Docker Engine：28.1.1（`docker-ce 5:28.1.1-1~ubuntu.20.04~focal`，Docker 官方 apt 源）
+  - `containerd.io`：1.7.27-1
+  - `docker-buildx-plugin`：0.23.0-1~ubuntu.20.04~focal
+- Docker Compose：v2.35.1（`docker compose` 插件，`docker-compose-plugin 2.35.1-1~ubuntu.20.04~focal`；
+  未安装 standalone `docker-compose`）
+- Docker 服务：`active`
+- Registry Mirrors：`https://docker.m.daocloud.io/`、`https://docker.1ms.run/`
+  - 说明：当前 VM 直连 Docker Hub 不可达，改用上述镜像源拉取 `mysql:8.0`
+- MySQL 镜像：`mysql:8.0`，image id
+  `sha256:6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39`
+- MySQL Server：8.0.46
+- 容器：`mt-mysql`，状态 `running`，端口 `127.0.0.1:3306 -> 3306/tcp`，
+  数据卷 `mt-mysql-data -> /var/lib/mysql`
+- 数据库：`mergetown`，字符集 `utf8mb4`，排序规则 `utf8mb4_0900_ai_ci`
+- 启动命令：
+
+  ```bash
+  docker volume create mt-mysql-data
+  docker run -d \
+    --name mt-mysql \
+    --restart unless-stopped \
+    -e MYSQL_ROOT_PASSWORD=mergetown_dev \
+    -e MYSQL_DATABASE=mergetown \
+    -p 127.0.0.1:3306:3306 \
+    -v mt-mysql-data:/var/lib/mysql \
+    mysql:8.0
+  ```
+
+- 验证结果（2026-12-21）：
+  - `docker ps --filter "name=mt-mysql"`：容器 Up，端口仅绑定 `127.0.0.1:3306`
+  - `SHOW DATABASES`：包含 `mergetown`
+  - `SELECT VERSION()`：`8.0.46`
+  - `SELECT @@character_set_server, @@collation_server`：`utf8mb4` / `utf8mb4_0900_ai_ci`
+- 备注：`mergetown_dev` 仅用于本地开发；MySQL 只绑定 VM 回环地址；W2 不接 Redis，
+  W2 D1 尚未创建业务表（`players` / `boards` 由 D5 创建）。
